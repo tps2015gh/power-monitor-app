@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+static/audio/*.mp3
+!static/audio/.gitkeep
+*.log

@@ -1,0 +1,6 @@
+{
+    "notify_every_minute": true,
+    "notify_on_1_percent": true,
+    "notify_on_plug_change": true,
+    "poll_interval": 5
+}
