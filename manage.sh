@@ -1,64 +1,64 @@
 #!/bin/bash
 
-# --- Colors ---
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+# --- Simple Colors ---
+G='\033[0;32m'
+R='\033[0;31m'
+B='\033[0;34m'
+NC='\033[0m'
 
 show_menu() {
-    echo -e "${BLUE}=======================================${NC}"
-    echo -e "${GREEN}      POWER MONITOR MANAGER           ${NC}"
-    echo -e "${BLUE}=======================================${NC}"
-    echo "1) Quickstart (Start Monitor)"
-    echo "2) List this app process"
-    echo "3) Stop this apps all"
-    echo "4) List services"
-    echo "5) Stop all services"
-    echo "6) Mute"
-    echo "7) Sound"
-    echo "8) Clear all"
-    echo "9) Add README"
-    echo "10) Git Add, Commit, and Push"
-    echo "0) Exit"
-    echo -e "${BLUE}---------------------------------------${NC}"
+    echo -e "${B}=======================================${NC}"
+    echo -e "${G}      POWER MONITOR MANAGER           ${NC}"
+    echo -e "${B}=======================================${NC}"
+    echo -e " 1) ${G}Quickstart${NC} (Start Monitor)"
+    echo -e " 2) ${R}STOP ALL${NC} (Kill App & Sound)"
+    echo -e " 3) Status (Check Processes)"
+    echo -e " 4) List Services (sv status)"
+    echo -e " 5) Stop All Services (sv stop)"
+    echo -e " 6) Mute Volume"
+    echo -e " 7) Restore Volume"
+    echo -e " 8) Clear Screen"
+    echo -e " 9) Update README"
+    echo -e "10) Git Sync (Add, Commit, Push)"
+    echo -e " 0) Exit"
+    echo -e "${B}---------------------------------------${NC}"
 }
 
 quickstart() {
-    echo -e "${GREEN}Launching Power Monitor...${NC}"
-    if [ -f ./start.sh ]; then
-        ./start.sh
-        echo -e "${BLUE}Showing last 5 lines of log:${NC}"
-        sleep 2
-        tail -n 5 power_monitor.log
-    else
-        echo -e "${RED}Error: start.sh not found.${NC}"
-    fi
+    echo -e "${G}Starting Monitor...${NC}"
+    ./start.sh
+    sleep 1
+    echo -e "${B}Recent Logs:${NC}"
+    tail -n 3 power_monitor.log
 }
 
-list_app_process() {
-    echo -e "${GREEN}Listing app processes...${NC}"
-    pgrep -af "python3 monitor.py" || echo "No monitor.py processes running."
+stop_all() {
+    echo -e "${R}Aggressively stopping all processes...${NC}"
+    # Kill Python monitor
+    pkill -9 -f "monitor.py" && echo "Monitor killed." || echo "Monitor not running."
+    # Kill media player
+    pkill -9 -f "termux-media-player" && echo "Audio killed." || echo "Audio not playing."
+    # Kill any leftover gTTS or similar if any
+    pkill -9 -f "gtts"
 }
 
-stop_app_all() {
-    echo -e "${RED}Stopping all app processes...${NC}"
-    pkill -f "python3 monitor.py" && echo "Processes killed." || echo "No processes found."
+status_check() {
+    echo -e "${G}Current Application Processes:${NC}"
+    pgrep -af "monitor.py" || echo "No monitor.py found."
+    echo -e "${B}Recent Log entries:${NC}"
+    tail -n 5 power_monitor.log 2>/dev/null || echo "No log file yet."
 }
 
-list_services() {
-    echo -e "${GREEN}Listing Termux services...${NC}"
+list_sv() {
     if command -v sv >/dev/null 2>&1; then
         sv status
     else
-        echo "termux-services not installed. Use 'pkg install termux-services' to enable."
+        echo "termux-services not installed."
     fi
 }
 
-stop_all_services() {
-    echo -e "${RED}Stopping all Termux services...${NC}"
+stop_sv() {
     if command -v sv >/dev/null 2>&1; then
-        # Get list of services from the status output and stop them
         services=$(sv status | awk '{print $2}' | sed 's/://')
         for s in $services; do
             echo "Stopping $s..."
@@ -69,56 +69,29 @@ stop_all_services() {
     fi
 }
 
-mute_sound() {
-    echo -e "${BLUE}Muting music volume...${NC}"
-    termux-volume music 0
-}
-
-restore_sound() {
-    echo -e "${GREEN}Restoring music volume to 10...${NC}"
-    termux-volume music 10
-}
-
-add_readme() {
-    if [ ! -f README.md ]; then
-        echo "# Power Monitor App" > README.md
-        echo "A battery monitoring app for Termux." >> README.md
-        echo "README.md created."
-    else
-        echo "README.md already exists."
-    fi
-}
-
-git_sync() {
-    echo -e "${GREEN}Adding changes...${NC}"
-    git add .
-    echo -ne "${BLUE}Enter commit message: ${NC}"
-    read msg
-    if [ -z "$msg" ]; then
-        msg="Update from Power Monitor Manager"
-    fi
-    git commit -m "$msg"
-    echo -e "${GREEN}Pushing to remote...${NC}"
-    git push
-}
-
 while true; do
     show_menu
-    echo -ne "${BLUE}Select an option [0-10]: ${NC}"
+    echo -n "Select option [0-10]: "
     read choice
     case $choice in
         1) quickstart ;;
-        2) list_app_process ;;
-        3) stop_app_all ;;
-        4) list_services ;;
-        5) stop_all_services ;;
-        6) mute_sound ;;
-        7) restore_sound ;;
+        2) stop_all ;;
+        3) status_check ;;
+        4) list_sv ;;
+        5) stop_sv ;;
+        6) termux-volume music 0 && echo "Muted." ;;
+        7) termux-volume music 10 && echo "Volume restored." ;;
         8) clear ;;
-        9) add_readme ;;
-        10) git_sync ;;
+        9) echo "# Power Monitor" > README.md && echo "App updated." ;;
+        10) 
+            git add .
+            echo -n "Commit message: "
+            read msg
+            git commit -m "${msg:-Update}"
+            git push
+            ;;
         0) exit 0 ;;
-        *) echo -e "${RED}Invalid option, try again.${NC}" ;;
+        *) echo "Invalid choice." ;;
     esac
     echo ""
 done
