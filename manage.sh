@@ -10,17 +10,30 @@ show_menu() {
     echo -e "${BLUE}=======================================${NC}"
     echo -e "${GREEN}      POWER MONITOR MANAGER           ${NC}"
     echo -e "${BLUE}=======================================${NC}"
-    echo "1) List this app process"
-    echo "2) Stop this apps all"
-    echo "3) List services"
-    echo "4) Stop all services"
-    echo "5) Mute"
-    echo "6) Sound"
-    echo "7) Clear all"
-    echo "8) Add README"
-    echo "9) Git Add, Commit, and Push"
+    echo "1) Quickstart (Start Monitor)"
+    echo "2) List this app process"
+    echo "3) Stop this apps all"
+    echo "4) List services"
+    echo "5) Stop all services"
+    echo "6) Mute"
+    echo "7) Sound"
+    echo "8) Clear all"
+    echo "9) Add README"
+    echo "10) Git Add, Commit, and Push"
     echo "0) Exit"
     echo -e "${BLUE}---------------------------------------${NC}"
+}
+
+quickstart() {
+    echo -e "${GREEN}Launching Power Monitor...${NC}"
+    if [ -f ./start.sh ]; then
+        ./start.sh
+        echo -e "${BLUE}Showing last 5 lines of log:${NC}"
+        sleep 2
+        tail -n 5 power_monitor.log
+    else
+        echo -e "${RED}Error: start.sh not found.${NC}"
+    fi
 }
 
 list_app_process() {
@@ -91,18 +104,19 @@ git_sync() {
 
 while true; do
     show_menu
-    echo -ne "${BLUE}Select an option [0-9]: ${NC}"
+    echo -ne "${BLUE}Select an option [0-10]: ${NC}"
     read choice
     case $choice in
-        1) list_app_process ;;
-        2) stop_app_all ;;
-        3) list_services ;;
-        4) stop_all_services ;;
-        5) mute_sound ;;
-        6) restore_sound ;;
-        7) clear ;;
-        8) add_readme ;;
-        9) git_sync ;;
+        1) quickstart ;;
+        2) list_app_process ;;
+        3) stop_app_all ;;
+        4) list_services ;;
+        5) stop_all_services ;;
+        6) mute_sound ;;
+        7) restore_sound ;;
+        8) clear ;;
+        9) add_readme ;;
+        10) git_sync ;;
         0) exit 0 ;;
         *) echo -e "${RED}Invalid option, try again.${NC}" ;;
     esac
